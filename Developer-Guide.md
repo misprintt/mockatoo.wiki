@@ -163,6 +163,8 @@ You can reset a mock to remove any custom stubs and/or verifications
 
 ## <a name="spying"/> Spying on real objects
 
+> Since 1.1.0
+
 You can create spies of real objects. When you use the spy then the real methods
 are called (unless a method was stubbed).
 
@@ -196,6 +198,8 @@ the default values for each argument type - e.g:
 
 
 ## <a name="mocking-properties"/> Mocking Properties that are read or write only
+
+> Since 1.2.0
 
 A property that is read/write only, or calls out to getter/setter functions
 can be stubbed to a specific return value:
