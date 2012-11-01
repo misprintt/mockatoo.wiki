@@ -1,5 +1,3 @@
-## Contents
-
 The developer guide provides a comprehensive overview of the features of Mockatoo.
 
 1. [Create a Mock](#create)
