@@ -5,10 +5,10 @@ The developer guide provides a comprehensive overview of the features of Mockato
 1. [Basic Stubbing](#stubbing)
 1. [Argument Matchers](#argument-matchers)
 1. [Verifying exact number of invocations / at least once / never](#verification-modes)
-1. [Spying on real objects](#spying)
 1. [Advanced Stubbing with consecutive calls or callbacks](#advanced-stubbing)
-1. [Mocking Properties that are Read or Write only](#mocking-properties)
 1. [Resetting a mock](#resetting-mocks)
+1. [Spying on real objects (since 1.1.0)](#spying)
+1. [Mocking Properties that are Read or Write only (since 1.2.0)](#mocking-properties)
 1. [Known limitations](#limitations)
 
 ## <a name="create"/> Create a Mock
@@ -154,6 +154,13 @@ You can also set a custom callback when a method is invoked
 
 	Mockatoo.when(mock.foo("bar")).thenCall(f);
 
+
+## <a name="resetting-mocks"/> Resetting a mock
+
+You can reset a mock to remove any custom stubs and/or verifications
+
+	Mockatoo.reset(mock);
+
 ## <a name="spying"/> Spying on real objects
 
 You can create spies of real objects. When you use the spy then the real methods
@@ -223,14 +230,6 @@ There are some limitations to property stubbing:
 * stubbed properties cannot be chained (thenReturn("foo", "bar", "etc"))
 * only getters support stubbed callbacks (`thenCall(f)`)
 * only getter and setters support stubbed exceptions (`thenThrow(xxx)`)
-
-
-## <a name="resetting-mocks"/> Resetting a mock
-
-You can reset a mock to remove any custom stubs and/or verifications
-
-	Mockatoo.reset(mock);
-
 
 
 ## <a name="limitations"/> Known Limitations
