@@ -1,6 +1,7 @@
 ## Usage Guide
 
 * [Create a Mock](#create-a-mock)
+* [Create a Mock][create-a-mock]
 * [Verifying Behaviour](#verifying-behaviour)
 * [Basic Stubbing](#basic-stubbing)
 * [Argument Matchers](#argument-matchers)
