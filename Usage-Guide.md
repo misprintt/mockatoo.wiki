@@ -56,7 +56,7 @@ generated object is not technically a mock, so does not support verification or 
 	...
 	var mockedTypDef = Mockatoo.mock(SomeTypeDef);
 
-## <a name="verify"/> Verifying Behaviour
+## <a name="verification"/> Verifying Behaviour
 
 Verification refers to validation of of if, and how often a method has been
 called (invoked) with particular argument values.
