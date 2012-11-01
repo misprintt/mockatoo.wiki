@@ -16,7 +16,7 @@ Import Mockatoo;
 
 	import mockatoo.Mockatoo;
 
-### Create a Mock
+## Create a Mock
 
 Mocks can be generated from any Class, Interface or Typedef alias (not typedef structure)
 
@@ -56,7 +56,7 @@ generated object is not technically a mock, so does not support verification or 
 	var mockedTypDef = Mockatoo.mock(SomeTypeDef);
 
 
-### Verifying Behaviour
+## Verifying Behaviour
 
 Verification refers to validation of of if, and how often a method has been
 called (invoked) with particular argument values.
