@@ -1,5 +1,3 @@
-## Usage Guide
-
 * [Create a Mock](#create-a-mock)
 * [Create a Mock][create-a-mock]
 * [Verifying Behaviour](#verifying-behaviour)
