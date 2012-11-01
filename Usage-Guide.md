@@ -1,20 +1,23 @@
-* [Create a Mock](#create-a-mock)
-* [Create a Mock][create-a-mock]
-* [Verifying Behaviour](#verifying-behaviour)
-* [Basic Stubbing](#basic-stubbing)
-* [Argument Matchers](#argument-matchers)
-* [Verifying exact number of invocations / at least once / never](#verifying-exact-number-of-invocations)
-* [Spying on real objects](#spying-on-real-objects)
-* [Advanced Stubbing with consecutive calls or callbacks](#advanced-stubbing)
-* [Mocking Properties that are Read or Write only](#mocking-properties-that-are-read-or-write-only)
-* [Known limitations](#limitations)
+## Contents
 
+The developer guide provides a comprehensive overview of the features of Mockatoo.
+
+1. [Create a Mock](#create)
+1. [Verifying Behaviour](#verification)
+1. [Basic Stubbing](#stubbing)
+1. [Argument Matchers](#argument-matchers)
+1. [Verifying exact number of invocations / at least once / never](#verification-modes)
+1. [Spying on real objects](#spying)
+1. [Advanced Stubbing with consecutive calls or callbacks](#advanced-stubbing)
+1. [Mocking Properties that are Read or Write only](#mocking-properties)
+1. [Resetting a mock](#resetting-mocks)
+1. [Known limitations](#limitations)
+
+## <a name="create"/> Create a Mock
 
 Import Mockatoo;
 
 	import mockatoo.Mockatoo;
-
-## Create a Mock
 
 Mocks can be generated from any Class, Interface or Typedef alias (not typedef structure)
 
@@ -53,8 +56,7 @@ generated object is not technically a mock, so does not support verification or 
 	...
 	var mockedTypDef = Mockatoo.mock(SomeTypeDef);
 
-
-## Verifying Behaviour
+## <a name="verify"/> Verifying Behaviour
 
 Verification refers to validation of of if, and how often a method has been
 called (invoked) with particular argument values.
@@ -68,7 +70,8 @@ To verify that a method *foo* has been invoked:
 
 Once created, mock will remember all interactions. Then you can selectively verify whatever interaction you are interested in.
 
-### Basic Stubbing
+
+## <a name="stubbing"/> Basic Stubbing
 
 Mockatoo allows the behaviour of methods to be stubbed
 
@@ -78,8 +81,7 @@ You can also specify an execption
 
 	Mockatoo.when(mock.foo("not bar")).thenThrow(new SomeApplicationException("not a bar"));
 
-
-### Argument Matchers
+## <a name="argument-matchers"/>Argument Matchers
 
 Mockatoo verifies argument values in natural syntax: by using an <code>equals()</code> method. Sometimes, when extra flexibility is required then you might use argument matchers:  
 
@@ -116,7 +118,7 @@ Custom matching function
 	Mockatoo.verify(mock).foo(customMatcher(f));
 
 
-### Verifying exact number of invocations
+## <a name="verification-modes"/> Verifying exact number of invocations
 
 Verifications use natural language to specify the minimum and maximum times a method was invoked with specific arguments
 
@@ -127,7 +129,8 @@ Verifications use natural language to specify the minimum and maximum times a me
 
 > Note: Default mode is times(1);
 
-### Advanced stubbing
+
+## <a name="advanced-stubbing"/> Advanced stubbing
 
 Stubbing is chainable, so you can stub with different behavior for consecutive method calls.
 
@@ -142,8 +145,18 @@ Combinations can also be chained together
 
 The last stubbing (e.g: thenThrow("empty")) determines the behavior for any further consecutive calls.
 
+**Custom Callback Stub**
 
-### Spying on real objects
+You can also set a custom callback when a method is invoked
+
+	var f = function(args:Array<Dynamic>)
+	{
+		if(Std.is(args[0], String) return args[0].charAt(0) == "b";
+	}
+
+	Mockatoo.when(mock.foo("bar")).thenCall(f);
+
+## <a name="spying"/> Spying on real objects
 
 You can create spies of real objects. When you use the spy then the real methods
 are called (unless a method was stubbed).
@@ -177,19 +190,7 @@ the default values for each argument type - e.g:
 * Interfaces cannot be spied (Mockatoo will ignore these and used normal mocking instead)
 
 
-**Custom Callback Stub**
-
-You can also set a custom callback when a method is invoked
-
-	var f = function(args:Array<Dynamic>)
-	{
-		if(Std.is(args[0], String) return args[0].charAt(0) == "b";
-	}
-
-	Mockatoo.when(mock.foo("bar")).thenCall(f);
-
-
-### Mocking Properties that are read or write only
+## <a name="mocking-properties"/> Mocking Properties that are read or write only
 
 A property that is read/write only, or calls out to getter/setter functions
 can be stubbed to a specific return value:
@@ -226,9 +227,49 @@ There are some limitations to property stubbing:
 * only getter and setters support stubbed exceptions (`thenThrow(xxx)`)
 
 
-### Resetting a mock
+## <a name="resetting-mocks"/> Resetting a mock
 
 You can reset a mock to remove any custom stubs and/or verifications
 
 	Mockatoo.reset(mock);
-	
+
+
+
+## <a name="limitations"/> Known Limitations
+
+### Mocking inlined methods
+
+In Haxe 2.10 inlined methods cannot be mocked. Mockatoo will print a compiler warning and skip affected fields.
+
+	inline public function someMethod()
+	{
+		..///
+	}
+
+In Haxe 2.11 (svn) this has been resolved (<http://code.google.com/p/haxe/issues/detail?id=1231>) and requires the `--no-inline` compiler flag
+
+### Mocking @:final classes and methods
+
+Mockatoo supports overriding @:final classes and methods in targets other than flash.
+
+	@:final public function someMethod()
+	{
+		..///
+	}
+
+Mocking a @:final class in flash will throw a compiler error.
+
+Mocking a @:final method in flash will generate a compiler warning and leave the
+real method untouched.
+
+See <http://code.google.com/p/haxe/issues/detail?id=1246> for more details.
+
+
+### Mocking methods which reference private types
+
+
+Some classes may expect arguments, or return values typed to a private Class, Enum or Typedef. For example, mocking `haxe.Http` will fail to compile on the neko target due to a reference to `private typedef AbstractSocket`
+
+	Mockatoo.mock(haxe.Http);
+
+This is due to an edge case with tink_macros that is fixed in tink_macros 1.2.1;
