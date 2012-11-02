@@ -8,6 +8,7 @@ The developer guide provides a comprehensive overview of the features of Mockato
 1. [Advanced Stubbing with consecutive calls or callbacks](#advanced-stubbing)
 1. [Resetting a mock](#resetting-mocks)
 1. [Spying on real objects (since 1.1.0)](#spying)
+1. [Partial Mocking (since 1.2.0)](#partial-mocking)
 1. [Mocking Properties that are Read or Write only (since 1.2.0)](#mocking-properties)
 1. [Known limitations](#limitations)
 
@@ -154,6 +155,11 @@ You can also set a custom callback when a method is invoked
 
 	Mockatoo.when(mock.foo("bar")).thenCall(f);
 
+Mockatoo supports several other stubbing options defined later in this document
+
+	Mockatoo.when(mock.foo("bar")).thenStub();//sets default stubbing behaviour
+	Mockatoo.when(mock.foo("bar")).thenCallRealMethod(); //calls out to real method
+
 
 ## <a name="resetting-mocks"/> Resetting a mock
 
@@ -166,9 +172,8 @@ You can reset a mock to remove any custom stubs and/or verifications
 > Since 1.1.0
 
 You can create spies of real objects. When you use the spy then the real methods
-are called (unless a method was stubbed).
+are called unless a method is explicitly stubbed.
 
-This is referred to as 'partial mocking'.
 
 Real spies should be used carefully and occasionally, for example when dealing with legacy code.
 
@@ -181,9 +186,9 @@ Real spies should be used carefully and occasionally, for example when dealing w
 	Mockatoo.verify(mock, times(2)).someMethod(); //both calls recorded
 
 
-If you just want to stub a single method using the default mock values then
+You can also quickly convert a real method to the default stub behaviour:
 
-	Mockatoo.when(mock.someMethod()).thenMock();
+	Mockatoo.when(mock.someMethod()).thenStub();
 	mock.someMethod();//returns default mock value (usually null)
 
 
@@ -196,6 +201,17 @@ the default values for each argument type - e.g:
 
 * Interfaces cannot be spied (Mockatoo will ignore these and used normal mocking instead)
 
+## <a name="partial-mocking"/> Partial Mocking
+
+> Since 1.2.0
+
+You can explicitly set a mock to call out to the underlying real method
+
+	Mockatoo.when(mock.someMethod()).thenCallRealMethod();
+
+Like spies, you can also reset them to their mocked behaviour
+
+	Mockatoo.when(mock.someMethod()).thenStub();
 
 ## <a name="mocking-properties"/> Mocking Properties that are read or write only
 
