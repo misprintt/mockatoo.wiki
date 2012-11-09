@@ -12,33 +12,41 @@ The developer guide provides a comprehensive overview of the features of Mockato
 1. [Mocking Properties that are Read or Write only (since 1.2.0)](#mocking-properties)
 1. [Known limitations](#limitations)
 
+
 ## <a name="create"/> Create a Mock
 
-Import Mockatoo;
+Import Mockatoo
 
 	import mockatoo.Mockatoo;
 
+Use 'using' mixin to greatly simplify mocking api (since 1.3.0)
+
+	using mockatoo.Mockatoo;
+
 Mocks can be generated from any Class, Interface or Typedef alias (not typedef structure)
 
-	var mockedClass = Mockatoo.mock(SomeClass);
-	var mockedInterface = Mockatoo.mock(SomeInterface);
+	var mockedClass = SomeClass.mock();
+	var mockedInterface = SomeInterface.mock();
+
+	// or without using 'using'
+	Mockatoo.mock(SomeClass);
 
 A Mock class type will be generated that extends the Class (or Interface), stubbing all methods, and generate the code to instanciate the instance:
 
 	var mockedClass = new SomeClassMocked();
 	var mockedInterface = new SomeInterfaceMocked();
 
-	If a class requires Type paramaters then you can either use a typedef alias.
+If a class requires Type paramaters then you can either use a typedef alias.
 
 	typedef FooBar = Foo<Bar>;
 
 	...
 
-	var mockFoo =  Mockatoo.mock(FooBar);
+	var mockFoo =  FooBar.mock();
 
 Or pass through the types as a second paramater
 
-	var mockFoo = Mockatoo.mock(Foo, [Bar]);
+	var mockFoo = Foo.mock([Bar]);
 
 Both these generates the equivalent expressions:
 
@@ -53,7 +61,7 @@ generated object is not technically a mock, so does not support verification or 
 
 	typedef SomeTypeDef = {name:String}
 	...
-	var mockedTypDef = Mockatoo.mock(SomeTypeDef);
+	var mockedTypDef = SomeTypeDef.mock();
 
 ## <a name="verification"/> Verifying Behaviour
 
@@ -62,10 +70,11 @@ called (invoked) with particular argument values.
 
 To verify that a method *foo* has been invoked:
 
-	Mockatoo.verify(mock).foo();
-	Mockatoo.verify(mock).foo("bar");
-	Mockatoo.verify(mock).foo("foo");
-	Mockatoo.verify(mock).foo("foo", true);
+	mock.someMethod("someValue").verify(); //verify called once
+	mock.someMethod("someValue").verify(2); //verify called twice
+
+	// or without using 'using'
+	Mockatoo.verify(mock.someMethod("someValue"), 2);
 
 Once created, mock will remember all interactions. Then you can selectively verify whatever interaction you are interested in.
 
@@ -74,11 +83,17 @@ Once created, mock will remember all interactions. Then you can selectively veri
 
 Mockatoo allows the behaviour of methods to be stubbed
 
-	Mockatoo.when(mock.foo("bar")).thenReturn("hello");
+	mock.someMethod("foo").returns("hello");
+
+	// or without using 'using'
+	Mockatoo.when(mock.someMethod("foo")).thenReturn("hello");
 
 You can also specify an execption
 
-	Mockatoo.when(mock.foo("not bar")).thenThrow(new SomeApplicationException("not a bar"));
+	mock.someMethod("bar").throws(new SomeException("is not foo"));
+
+	//or without using 'using'
+	Mockatoo.when(mock.someMethod("bar")).thenThrow(new SomeException("is not foo"));
 
 ## <a name="argument-matchers"/>Argument Matchers
 
@@ -86,45 +101,46 @@ Mockatoo verifies argument values in natural syntax: by using an <code>equals()<
 
 Matching against a type:
 
-	Mockatoo.verify(mock).foo(anyString);
-	Mockatoo.verify(mock).foo(anyInt);
-	Mockatoo.verify(mock).foo(anyFloat);
-	Mockatoo.verify(mock).foo(anyBool);
-	Mockatoo.verify(mock).foo(anyObject); 	//anonymous data structures only (not class instances)
-	Mockatoo.verify(mock).foo(anyIterator); // any Iterator or Iterable (e.g. Array, Hash, etc)
-	Mockatoo.verify(mock).foo(anyEnum); 	// any enum value of any enum;
+	mock.foo(anyString).verify();
+	mock.foo(anyInt).verify();
+	mock.foo(anyFloat).verify();
+	mock.foo(anyBool).verify();
+	mock.foo(anyObject).verify(); 	//anonymous data structures only (not class instances)
+	mock.foo(anyIterator).verify(); // any Iterator or Iterable (e.g. Array, Hash, etc)
+	mock.foo(anyEnum).verify(); 	// any enum value of any enum;
 
 Matching against a specific class or enum:
 
-	Mockatoo.verify(mock).foo(enumOf(Color)); 		 	// any enum value of Enum Colour
-	Mockatoo.verify(mock).foo(instanceOf(SomeClass)); 	// any instance of SomeClass (or it's subclasses)
+	mock.foo(enumOf(Color)).verify(); 		 	// any enum value of Enum Colour
+	mock.foo(instanceOf(SomeClass)).verify(); 	// any instance of SomeClass (or it's subclasses)
 
 
 Wildcard matches
 
-	Mockatoo.verify(mock).foo(any);	 		//any value (including null)
-	Mockatoo.verify(mock).foo(isNotNull);	// any non null value
-	Mockatoo.verify(mock).foo(isNull);		// same as verifying 'null')
+	mock.foo(any).verify();	 		//any value (including null)
+	mock.foo(isNotNull).verify();	// any non null value
+	mock.foo(isNull).verify();		// same as verifying 'null')
 
 
 Custom matching function
 
 	var f = function(value:Dynamic):Bool
 	{
-		...
+		return value == "foo";
 	}
 
-	Mockatoo.verify(mock).foo(customMatcher(f));
+	mock.foo(customMatcher(f)).verify();
 
 
 ## <a name="verification-modes"/> Verifying exact number of invocations
 
 Verifications use natural language to specify the minimum and maximum times a method was invoked with specific arguments
 
-	Mockatoo.verify(mock, times(2)).foo();
-	Mockatoo.verify(mock, atLeast(2)).foo();
-	Mockatoo.verify(mock, atLeastOnce).foo();
-	Mockatoo.verify(mock, never).foo();
+	mock.foo().verify(2);
+	mock.foo().verify(times(2));
+	mock.foo().verify(atLeast(2));
+	mock.foo().verify(atLeastOnce);
+	mock.foo().verify(never);
 
 > Note: Default mode is times(1);
 
@@ -135,8 +151,8 @@ Stubbing is chainable, so you can stub with different behavior for consecutive m
 
 This can be achieved by providing multiple return (or thrown) values:
 
-	Mockatoo.when(mock.someMethod()).thenReturn("a", "b");
-	Mockatoo.when(mock.someMethod()).theThrow("one", "two");
+	mock.someMethod().returns("a", "b");
+	mock.someMethod().throws("one", "two");
 
 Combinations can also be chained together
 
@@ -153,12 +169,15 @@ You can also set a custom callback when a method is invoked
 		if(Std.is(args[0], String) return args[0].charAt(0) == "b";
 	}
 
+	mock.foo("bar")).calls(f);
+
+	//or without using 'using'
 	Mockatoo.when(mock.foo("bar")).thenCall(f);
 
 Mockatoo supports several other stubbing options defined later in this document
 
-	Mockatoo.when(mock.foo("bar")).thenStub();//sets default stubbing behaviour
-	Mockatoo.when(mock.foo("bar")).thenCallRealMethod(); //calls out to real method
+	mock.foo("bar")).callsRealMethod(); // calls out to real method
+	mock.foo("bar")).stub(); // resets default stubbing behaviour
 
 
 ## <a name="resetting-mocks"/> Resetting a mock
@@ -177,19 +196,23 @@ are called unless a method is explicitly stubbed.
 
 Real spies should be used carefully and occasionally, for example when dealing with legacy code.
 
+	var mock = SomeClass.spy();
+	//or without using 'using'
 	var mock = Mockatoo.spy(SomeClass);
-	mock.someMethod();//calls real method
 
-	Mockatoo.when(mock.someMethod()).thenReturn("one");
+All method calls (both real and stubbed) are recorded for verification
+
+	mock.someMethod();//calls real method
+	
+	mock.someMethod().returns("one");
 	mock.someMethod();//returns stub value;
 
-	Mockatoo.verify(mock, times(2)).someMethod(); //both calls recorded
-
+	mock.someMethod().verify(2); //both calls recorded
 
 You can also quickly convert a real method to the default stub behaviour:
 
-	Mockatoo.when(mock.someMethod()).thenStub();
-	mock.someMethod();//returns default mock value (usually null)
+	mock.someMethod().stub();
+	mock.someMethod(); //returns default mock value (usually null)
 
 
 There are several limitations to spying:
@@ -207,11 +230,11 @@ the default values for each argument type - e.g:
 
 You can explicitly set a mock to call out to the underlying real method
 
-	Mockatoo.when(mock.someMethod()).thenCallRealMethod();
+	mock.someMethod().callsRealMethod();
 
 Like spies, you can also reset them to their mocked behaviour
 
-	Mockatoo.when(mock.someMethod()).thenStub();
+	mock.someMethod().stub();
 
 ## <a name="mocking-properties"/> Mocking Properties that are read or write only
 
@@ -220,7 +243,7 @@ Like spies, you can also reset them to their mocked behaviour
 A property that is read/write only, or calls out to getter/setter functions
 can be stubbed to a specific return value:
 
-	Mockatoo.when(mock.someReadOnlyProperty).thenReturn("foo");
+	mock.someReadOnlyProperty.returns("foo");
 
 
 If a property has a getter function, stubbing a return value will automatically
@@ -230,12 +253,12 @@ stub the underlying getter method - the equivalent of:
 
 Getters can also be stubbed to a custom callback:
 
-	Mockatoo.when(mock.someGetter).thenCall(f); 
+	mock.someGetter.calls(f); 
 
 Both Getters and Setters can also be stubbed with an exception:
 
-	Mockatoo.when(mock.someGetter).thenThrow("foo");
-	Mockatoo.when(mock.someSetter).thenThrow("foo");
+	mock.someGetter).throws("foo");
+	mock.someSetter).throws("foo");
 
 	var result = mock.someGetter;//throws exception
 	mock.someSetter = "a";//throws exception
@@ -280,7 +303,6 @@ Mocking a @:final method in flash will generate a compiler warning and leave the
 real method untouched.
 
 See <http://code.google.com/p/haxe/issues/detail?id=1246> for more details.
-
 
 ### Mocking methods which reference private types
 
