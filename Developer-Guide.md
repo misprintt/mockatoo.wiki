@@ -97,30 +97,35 @@ You can also specify an execption
 
 ## <a name="argument-matchers"/>Argument Matchers
 
-Mockatoo verifies argument values in natural syntax: by using an <code>equals()</code> method. Sometimes, when extra flexibility is required then you might use argument matchers:  
+Mockatoo verifies argument values in natural syntax: by using an <code>equals()</code> method. Sometimes, when extra flexibility is required then you might use argument matchers. Matchers can be used for both verifying and stubbing fields.
+
+>**Note:** When using 'using', matcher args must be **cast** to prevent a compiler error on the original function. 
 
 Matching against a type:
 
-	mock.foo(anyString).verify();
-	mock.foo(anyInt).verify();
-	mock.foo(anyFloat).verify();
-	mock.foo(anyBool).verify();
-	mock.foo(anyObject).verify(); 	//anonymous data structures only (not class instances)
-	mock.foo(anyIterator).verify(); // any Iterator or Iterable (e.g. Array, Hash, etc)
-	mock.foo(anyEnum).verify(); 	// any enum value of any enum;
+	mock.foo(cast anyString).verify();
+
+	//or without using 'using' 
+	Mockatoo.verify(mock.foo(anyString));
+	
+	//other examples
+	mock.foo(cast anyInt).verify();
+	mock.foo(cast anyFloat).verify();
+	mock.foo(cast anyBool).verify();
+	mock.foo(cast anyObject).verify(); 	//anonymous data structures only (not class instances)
+	mock.foo(cast anyIterator).verify(); // any Iterator or Iterable (e.g. Array, Hash, etc)
+	mock.foo(cast anyEnum).verify(); 	// any enum value of any enum;
 
 Matching against a specific class or enum:
 
-	mock.foo(enumOf(Color)).verify(); 		 	// any enum value of Enum Colour
-	mock.foo(instanceOf(SomeClass)).verify(); 	// any instance of SomeClass (or it's subclasses)
+	mock.foo(cast enumOf(Color)).verify(); 		 	// any enum value of Enum Colour
+	mock.foo(cast instanceOf(SomeClass)).verify(); 	// any instance of SomeClass (or it's subclasses)
 
 
 Wildcard matches
 
-	mock.foo(any).verify();	 		//any value (including null)
-	mock.foo(isNotNull).verify();	// any non null value
-	mock.foo(isNull).verify();		// same as verifying 'null')
-
+	mock.foo(cast any).verify();	 		//any value (including null)
+	mock.foo(cast isNotNull).verify();	// any non null value
 
 Custom matching function
 
@@ -129,7 +134,7 @@ Custom matching function
 		return value == "foo";
 	}
 
-	mock.foo(customMatcher(f)).verify();
+	mock.foo(cast customMatcher(f)).verify();
 
 
 ## <a name="verification-modes"/> Verifying exact number of invocations
