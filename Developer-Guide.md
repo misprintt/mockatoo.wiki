@@ -15,20 +15,20 @@ The developer guide provides a comprehensive overview of the features of Mockato
 
 ## <a name="create"/> Create a Mock
 
-Import Mockatoo
+Import Mockatoo module
 
-	import mockatoo.Mockatoo;
+	import mockatoo.Mockatoo.*;
 
 Use 'using' mixin to greatly simplify mocking api (since 1.3.0)
 
-	using mockatoo.Mockatoo;
+	using mockatoo.Mockatoo.*;
 
 Mocks can be generated from any Class, Interface or Typedef alias (not typedef structure)
 
-	var mockedClass = SomeClass.mock();
-	var mockedInterface = SomeInterface.mock();
+	var mockedClass = mock(SomeClass);
+	var mockedInterface = mock(SomeInterface);
 
-	// or without using 'using'
+	// or without using static imports
 	Mockatoo.mock(SomeClass);
 
 A Mock class type will be generated that extends the Class (or Interface), stubbing all methods, and generate the code to instanciate the instance:
@@ -42,11 +42,11 @@ If a class requires Type paramaters then you can either use a typedef alias.
 
 	...
 
-	var mockFoo =  FooBar.mock();
+	var mockFoo =  mock(FooBar);
 
 Or pass through the types as a second paramater
 
-	var mockFoo = Foo.mock([Bar]);
+	var mockFoo = mock(Foo,[Bar]);
 
 Both these generates the equivalent expressions:
 
@@ -99,33 +99,29 @@ You can also specify an execption
 
 Mockatoo verifies argument values in natural syntax: by using an <code>equals()</code> method. Sometimes, when extra flexibility is required then you might use argument matchers. Matchers can be used for both verifying and stubbing fields.
 
->**Note:** To use Matchers with 'using', you must reference the static method on Mockatoo to prevent a compiler error on the original function (since 1.3.0).
 
 Matching against a type:
 
-	mock.foo(Mockatoo.anyString()).verify();
+	mock.foo(anyString).verify();
 
-	//or without using 'using' 
-	Mockatoo.verify(mock.foo(anyString));
-	
 	//other examples
-	mock.foo(Mockatoo.anyInt()).verify();
-	mock.foo(Mockatoo.anyFloat()).verify();
-	mock.foo(Mockatoo.anyBool()).verify();
-	mock.foo(Mockatoo.anyObject()).verify(); 	//anonymous data structures only (not class instances)
-	mock.foo(Mockatoo.anyIterator()).verify(); // any Iterator or Iterable (e.g. Array, Hash, etc)
-	mock.foo(Mockatoo.anyEnum()).verify(); 	// any enum value of any enum;
+	mock.foo(anyInt).verify();
+	mock.foo(anyFloat).verify();
+	mock.foo(anyBool).verify();
+	mock.foo(anyObject).verify(); 	//anonymous data structures only (not class instances)
+	mock.foo(anyIterator).verify(); // any Iterator or Iterable (e.g. Array, Hash, etc)
+	mock.foo(anyEnum).verify(); 	// any enum value of any enum;
 
 Matching against a specific class or enum:
 
-	mock.foo(Mockatoo.enumOf(Color)).verify(); 		 	// any enum value of Enum Colour
-	mock.foo(Mockatoo.instanceOf(SomeClass)).verify(); 	// any instance of SomeClass (or it's subclasses)
+	mock.foo(enumOf(Color)).verify(); 		 	// any enum value of Enum Colour
+	mock.foo(instanceOf(SomeClass)).verify(); 	// any instance of SomeClass (or it's subclasses)
 
 
 Wildcard matches
 
-	mock.foo(Mockatoo.any()).verify();	 		//any value (including null)
-	mock.foo(Mockatoo.isNotNull()).verify();	// any non null value
+	mock.foo(any).verify();	 		//any value (including null)
+	mock.foo(isNotNull).verify();	// any non null value
 
 Custom matching function
 
@@ -134,7 +130,7 @@ Custom matching function
 		return value == "foo";
 	}
 
-	mock.foo(Mockatoo.customMatcher(f)).verify();
+	mock.foo(customMatcher(f)).verify();
 
 
 ## <a name="verification-modes"/> Verifying exact number of invocations
@@ -201,8 +197,8 @@ are called unless a method is explicitly stubbed.
 
 Real spies should be used carefully and occasionally, for example when dealing with legacy code.
 
-	var mock = SomeClass.spy();
-	//or without using 'using'
+	var mock = spy(SomeClass);
+	//or without using static imports
 	var mock = Mockatoo.spy(SomeClass);
 
 All method calls (both real and stubbed) are recorded for verification
@@ -291,7 +287,7 @@ In Haxe 2.10 inlined methods cannot be mocked. Mockatoo will print a compiler wa
 		..///
 	}
 
-In Haxe 2.11 (svn) this has been resolved (<http://code.google.com/p/haxe/issues/detail?id=1231>) and requires the `--no-inline` compiler flag
+In Haxe 3 this has been resolved (<http://code.google.com/p/haxe/issues/detail?id=1231>) and requires the `--no-inline` compiler flag
 
 ### Mocking @:final classes and methods
 
@@ -310,7 +306,6 @@ real method untouched.
 See <http://code.google.com/p/haxe/issues/detail?id=1246> for more details.
 
 ### Mocking methods which reference private types
-
 
 Some classes may expect arguments, or return values typed to a private Class, Enum or Typedef. For example, mocking `haxe.Http` will fail to compile on the neko target due to a reference to `private typedef AbstractSocket`
 
