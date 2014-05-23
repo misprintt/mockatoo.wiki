@@ -31,12 +31,12 @@ Mocks can be generated from any Class, Interface or Typedef alias (not typedef s
 	// or without using static imports
 	Mockatoo.mock(SomeClass);
 
-A Mock class type will be generated that extends the Class (or Interface), stubbing all methods, and generate the code to instanciate the instance:
+A Mock class type will be generated that extends the Class (or Interface), stubbing all methods, and generate the code to instantiate the instance:
 
 	var mockedClass = new SomeClassMocked();
 	var mockedInterface = new SomeInterfaceMocked();
 
-If a class requires Type paramaters then you can either use a typedef alias.
+If a class requires Type parameters then you can either use a typedef alias.
 
 	typedef FooBar = Foo<Bar>;
 
@@ -44,7 +44,7 @@ If a class requires Type paramaters then you can either use a typedef alias.
 
 	var mockFoo =  mock(FooBar);
 
-Or pass through the types as a second paramater
+Or pass through the types as a second parameter
 
 	var mockFoo = mock(Foo,[Bar]);
 
@@ -61,7 +61,7 @@ generated object is not technically a mock, so does not support verification or 
 
 	typedef SomeTypeDef = {name:String}
 	...
-	var mockedTypDef = SomeTypeDef.mock();
+	var mockedTypDef = mock(SomeTypeDef);
 
 ## <a name="verification"/> Verifying Behaviour
 
@@ -88,7 +88,7 @@ Mockatoo allows the behaviour of methods to be stubbed
 	// or without using 'using'
 	Mockatoo.when(mock.someMethod("foo")).thenReturn("hello");
 
-You can also specify an execption
+You can also specify an exception
 
 	mock.someMethod("bar").throws(new SomeException("is not foo"));
 
@@ -148,7 +148,7 @@ Verifications use natural language to specify the minimum and maximum times a me
 
 ## <a name="advanced-stubbing"/> Advanced stubbing
 
-Stubbing is chainable, so you can stub with different behavior for consecutive method calls.
+Stubbing is chain-able, so you can stub different behaviors for consecutive method calls.
 
 This can be achieved by providing multiple return (or thrown) values:
 
@@ -189,11 +189,8 @@ You can reset a mock to remove any custom stubs and/or verifications
 
 ## <a name="spying"/> Spying on real objects
 
-> Since 1.1.0
-
 You can create spies of real objects. When you use the spy then the real methods
 are called unless a method is explicitly stubbed.
-
 
 Real spies should be used carefully and occasionally, for example when dealing with legacy code.
 
@@ -206,7 +203,7 @@ All method calls (both real and stubbed) are recorded for verification
 	mock.someMethod();//calls real method
 	
 	mock.someMethod().returns("one");
-	mock.someMethod();//returns stub value;
+	mock.someMethod();//returns stub value "one";
 
 	mock.someMethod().verify(2); //both calls recorded
 
@@ -227,8 +224,6 @@ the default values for each argument type - e.g:
 
 ## <a name="partial-mocking"/> Partial Mocking
 
-> Since 1.2.0
-
 You can explicitly set a mock to call out to the underlying real method
 
 	mock.someMethod().callsRealMethod();
@@ -239,13 +234,10 @@ Like spies, you can also reset them to their mocked behaviour
 
 ## <a name="mocking-properties"/> Mocking Properties that are read or write only
 
-> Since 1.2.0
-
 A property that is read/write only, or calls out to getter/setter functions
 can be stubbed to a specific return value:
 
 	mock.someReadOnlyProperty.returns("foo");
-
 
 If a property has a getter function, stubbing a return value will automatically
 stub the underlying getter method - the equivalent of:
@@ -280,14 +272,12 @@ There are some limitations to property stubbing:
 
 ### Mocking inlined methods
 
-In Haxe 2.10 inlined methods cannot be mocked. Mockatoo will print a compiler warning and skip affected fields.
+Inlined methods can only be mocked by using the `--no-inline` compiler flag (Haxe 3.x). Otherwise Mockatoo will print a compiler warning and skip affected fields.
 
 	inline public function someMethod()
 	{
-		..///
+		...///
 	}
-
-In Haxe 3 this has been resolved (<http://code.google.com/p/haxe/issues/detail?id=1231>) and requires the `--no-inline` compiler flag
 
 ### Mocking @:final classes and methods
 
@@ -304,11 +294,3 @@ Mocking a @:final method in flash will generate a compiler warning and leave the
 real method untouched.
 
 See <http://code.google.com/p/haxe/issues/detail?id=1246> for more details.
-
-### Mocking methods which reference private types
-
-Some classes may expect arguments, or return values typed to a private Class, Enum or Typedef. For example, mocking `haxe.Http` will fail to compile on the neko target due to a reference to `private typedef AbstractSocket`
-
-	Mockatoo.mock(haxe.Http);
-
-This is due to an edge case with tink_macros that is fixed in tink_macros 1.2.1;
