@@ -272,7 +272,7 @@ There are some limitations to property stubbing:
 
 ### Mocking inlined methods
 
-Inlined methods can only be mocked by using the `--no-inline` compiler flag (Haxe 3.x). Otherwise Mockatoo will print a compiler warning and skip affected fields.
+Inlined methods can only be mocked by using the `--no-inline` compiler flag (Haxe 3.x). Otherwise Mockatoo will print a compiler warning and skip affected fields. To ignore compiler warnings, use the `-D ignore-inline` compiler flag (added Mockatoo 3.3.x)
 
 	inline public function someMethod()
 	{
